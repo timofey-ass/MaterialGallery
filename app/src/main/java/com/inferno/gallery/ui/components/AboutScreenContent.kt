@@ -122,7 +122,7 @@ fun AboutScreenContent(
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_launcher_monochrome),
-                                contentDescription = "Photon Gallery Logo",
+                                contentDescription = "MaterialGallery Logo",
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier
                                     .size(88.dp)
@@ -134,10 +134,17 @@ fun AboutScreenContent(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "Photon Gallery",
+                        text = "MaterialGallery",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = "Unofficial fork of Photon Gallery by Bn5prS\ngithub.com/Bn5prS/Photon_Gallery",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -397,7 +404,7 @@ fun AboutScreenContent(
                         icon = ImageVector.vectorResource(R.drawable.ic_ms_bug_report),
                         onClick = {
                             haptic.tick()
-                            uriHandler.openUri("https://github.com/Bn5prS/Photon_Gallery/issues")
+                            uriHandler.openUri("https://github.com/timofey-ass/MaterialGallery/issues")
                         }
                     )
                 },

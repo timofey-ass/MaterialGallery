@@ -115,6 +115,7 @@ fun CollectionsScreen(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     onAlbumClick: (String) -> Unit = {},
     onPersonClick: (String) -> Unit = {},
+    onNavigateToAlbums: () -> Unit = {},
     onNavigateToVault: () -> Unit = {},
     onNavigateToDuplicateCleaner: () -> Unit = {},
     onNavigateToPhotoMap: () -> Unit = {},
@@ -245,6 +246,15 @@ fun CollectionsScreen(
                 .fillMaxWidth()
                 .fillMaxHeight()
         ) {
+            // ── Albums (moved here from the dock) ──
+            item(key = "section_albums") {
+                CollectionsAlbumsRow(
+                    albums = albums,
+                    onAlbumClick = onAlbumClick,
+                    onShowAll = onNavigateToAlbums
+                )
+            }
+
             // ── 1 & 2. People & Places Side-by-Side 2x2 Mosaic Cards ──
             item(key = "section_people_places_cards") {
                 CollectionsPeoplePlacesRow(
@@ -1589,5 +1599,64 @@ private fun Modifier.collectionsSmoothPressScale(
     return this.graphicsLayer {
         scaleX = scale
         scaleY = scale
+    }
+}
+
+@Composable
+private fun CollectionsAlbumsRow(
+    albums: List<AlbumBucket>,
+    onAlbumClick: (String) -> Unit,
+    onShowAll: () -> Unit
+) {
+    val visible = remember(albums) {
+        albums.filter { it.itemCount > 0 && it.bucketName !in setOf("All", "Trash", "Favorites") }
+    }
+    androidx.compose.foundation.layout.Column(
+        verticalArrangement = Arrangement.spacedBy(SpacingTokens.S)
+    ) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.nav_albums),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f)
+            )
+            androidx.compose.material3.TextButton(onClick = onShowAll) {
+                Text(stringResource(R.string.collections_show_all))
+            }
+        }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(SpacingTokens.M)) {
+            items(visible, key = { "album_${it.bucketName}" }) { album ->
+                androidx.compose.foundation.layout.Column(
+                    modifier = Modifier
+                        .width(144.dp)
+                        .clip(ShapeLargeIncreased)
+                        .clickable { onAlbumClick(album.bucketName) }
+                ) {
+                    AsyncImage(
+                        model = album.coverUri,
+                        contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .clip(ShapeLargeIncreased)
+                    )
+                    Text(
+                        text = album.bucketName,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = album.itemCount.toString(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
     }
 }

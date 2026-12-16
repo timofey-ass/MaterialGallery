@@ -112,8 +112,7 @@ fun FloatingNavigationPill(
     val selectedIndex = when {
         currentRoute == "photos" -> 0
         showVideosTab && currentRoute == "videos" -> 1
-        currentRoute?.startsWith("album") == true || currentRoute == "albums" -> if (showVideosTab) 2 else 1
-        currentRoute == "collections" -> if (showVideosTab) 3 else 2
+        currentRoute?.startsWith("album") == true || currentRoute == "collections" -> if (showVideosTab) 2 else 1
         else -> -1
     }
 
@@ -147,7 +146,7 @@ fun FloatingNavigationPill(
             .pointerInput(Unit) {},
         contentAlignment = pillAlignment
     ) {
-        val tabCount = if (showVideosTab) 4 else 3
+        val tabCount = if (showVideosTab) 3 else 2
         val outerHorizontalPad = if (maxWidth < 360.dp) 4.dp else 8.dp
         val capsuleSearchGap = if (maxWidth < 360.dp) 6.dp else 8.dp
         val capsuleInnerMaxWidth = (maxWidth - outerHorizontalPad * 2 - capsuleSearchGap - dockHeight - 12.dp)
@@ -280,26 +279,6 @@ fun FloatingNavigationPill(
                             )
                         }
 
-                        val albumsLabel = stringResource(R.string.nav_albums)
-                        PillDockSlotItem(
-                            icon = {
-                                Icon(
-                                    imageVector = ImageVector.vectorResource(R.drawable.ic_ms_photo_album),
-                                    contentDescription = albumsLabel,
-                                    modifier = Modifier.requiredSize(iconSize)
-                                )
-                            },
-                            label = albumsLabel,
-                            isSelected = selectedIndex == if (showVideosTab) 2 else 1,
-                            labelMode = labelMode,
-                            showVideosTab = showVideosTab,
-                            slotWidth = slotWidth,
-                            slotHeight = slotHeight,
-                            inactiveSlotWidth = inactiveSlotWidth,
-                            activeMaxWidth = activeMaxWidth,
-                            onClick = onNavigateToAlbums
-                        )
-
                         val collectionsLabel = stringResource(R.string.nav_collections)
                         PillDockSlotItem(
                             icon = {
@@ -310,7 +289,7 @@ fun FloatingNavigationPill(
                                 )
                             },
                             label = collectionsLabel,
-                            isSelected = selectedIndex == if (showVideosTab) 3 else 2,
+                            isSelected = selectedIndex == if (showVideosTab) 2 else 1,
                             labelMode = labelMode,
                             showVideosTab = showVideosTab,
                             slotWidth = slotWidth,
@@ -467,20 +446,7 @@ fun FullWidthNavigationBar(
             }
 
             FullWidthNavItem(
-                selected = currentRoute?.startsWith("album") == true || currentRoute == "albums",
-                onClick = onNavigateToAlbums,
-                icon = {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_ms_photo_album),
-                        contentDescription = stringResource(R.string.nav_albums),
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                label = stringResource(R.string.nav_albums)
-            )
-
-            FullWidthNavItem(
-                selected = currentRoute == "collections",
+                selected = currentRoute == "collections" || currentRoute?.startsWith("album") == true,
                 onClick = onNavigateToCollections,
                 icon = {
                     Icon(

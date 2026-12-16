@@ -1,6 +1,6 @@
 <resources>
     <!-- Application Brand -->
-    <string name="app_name">Photon Gallery</string>
+    <string name="app_name">MaterialGallery</string>
     <string name="app_description">Une galerie Android open source et hors ligne conçue pour la confidentialité, la performance et des visuels époustouflants.</string>
 
     <!-- Navigation &amp; Tabs -->
@@ -108,7 +108,7 @@
     <string name="onboarding_welcome_tagline">Une galerie open-source pour parcourir, organiser et rechercher votre médiathèque.</string>
     <string name="onboarding_action_get_started">Commencer</string>
     <string name="onboarding_permissions_header">Accès aux médias</string>
-    <string name="onboarding_permissions_subtitle">Photon Gallery a besoin de l\'accès au stockage pour afficher et organiser vos photos et vidéos. Vos médias restent strictement sur votre appareil.</string>
+    <string name="onboarding_permissions_subtitle">MaterialGallery a besoin de l\'accès au stockage pour afficher et organiser vos photos et vidéos. Vos médias restent strictement sur votre appareil.</string>
     <string name="onboarding_required_permissions">Autorisations requises</string>
     <string name="onboarding_perm_photos_videos_title">Accès aux photos et vidéos</string>
     <string name="onboarding_perm_photos_videos_desc">Nécessaire pour afficher, organiser et gérer votre bibliothèque de photos et vidéos</string>
@@ -166,7 +166,7 @@
     <string name="setting_show_album_size">Afficher la taille de l\'album</string>
     <string name="setting_show_album_size_sub">Afficher l\'espace disque occupé sur les albums</string>
     <string name="setting_app_language">Langue de l\'application</string>
-    <string name="setting_app_language_sub">Changer la langue d\'affichage de Photon Gallery</string>
+    <string name="setting_app_language_sub">Changer la langue d\'affichage de MaterialGallery</string>
     <string name="setting_show_hidden">Afficher les albums masqués</string>
     <string name="setting_show_hidden_sub">Afficher les dossiers masqués et préfixés par un point</string>
     <string name="setting_show_empty">Afficher les albums vides</string>
@@ -331,15 +331,15 @@
     <string name="about_project_opensource">Projet et open source</string>
     <string name="about_licenses">Licences open source</string>
     <string name="about_licenses_sub">Attributions pour les bibliothèques et outils tiers</string>
-    <string name="about_brand_footer">Photon Gallery • Gratuit et open source</string>
+    <string name="about_brand_footer">MaterialGallery • Gratuit et open source</string>
     <string name="update_status_checking">Recherche de mises à jour…</string>
     <string name="update_status_available">v%1$s disponible ! Appuyez pour mettre à jour</string>
     <string name="update_status_uptodate">Installé : v%1$s (À jour)</string>
     <string name="update_status_downloaded">v%1$s téléchargée. Prête à être installée</string>
     <string name="update_status_build">Installé : v%1$s (Version %2$d)</string>
     <string name="notification_channel_updates">Mises à jour de l\'app</string>
-    <string name="notification_channel_updates_desc">Prévient lorsqu\'une nouvelle version de Photon Gallery est disponible</string>
-    <string name="notification_update_title">Photon Gallery %1$s disponible</string>
+    <string name="notification_channel_updates_desc">Prévient lorsqu\'une nouvelle version de MaterialGallery est disponible</string>
+    <string name="notification_update_title">MaterialGallery %1$s disponible</string>
     <string name="notification_update_body_named">%1$s • Appuyez pour télécharger et installer</string>
     <string name="notification_update_body_version">La version %1$s est prête à être téléchargée et installée</string>
     <string name="notification_update_available">Mise à jour disponible</string>
@@ -573,4 +573,5 @@ Vous ne pourrez plus détecter de nouveaux visages sans le retélécharger. Les 
     <string name="toast_vault_deleted">Supprimé définitivement</string>
     <string name="toast_select_at_least_two_photos">Sélectionnez au moins 2 photos</string>
     <string name="toast_share_strip_failed">Impossible de supprimer les métadonnées en toute sécurité ; partage annulé pour protéger votre vie privée</string>
+    <string name="collections_show_all">Show all</string>
 </resources>

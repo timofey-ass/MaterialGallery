@@ -1004,7 +1004,7 @@ fun MainAppLayout(
                 val onNavigateToCollections = {
                     if (nestedNavController.currentDestination?.route == "collections") {
                         viewModel.triggerCollectionsScrollToTop()
-                    } else {
+                    } else if (!nestedNavController.popBackStack("collections", inclusive = false)) {
                         nestedNavController.navigate("collections") {
                             popUpTo(nestedNavController.graph.findStartDestination().id) { saveState = true }
                             launchSingleTop = true
@@ -1283,6 +1283,7 @@ fun MainAppLayout(
                         nestedNavController.navigate("album/$encoded")
                     },
                     onPersonClick = { personId -> nestedNavController.navigate("person_detail/$personId") },
+                    onNavigateToAlbums = { nestedNavController.navigate("albums") { launchSingleTop = true } },
                     onNavigateToVault = onNavigateToVault,
                     onNavigateToDuplicateCleaner = { nestedNavController.navigate("duplicate_cleaner") },
                     onNavigateToPhotoMap = { nestedNavController.navigate("photo_map") },

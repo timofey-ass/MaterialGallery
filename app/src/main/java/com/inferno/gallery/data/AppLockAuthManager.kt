@@ -110,7 +110,7 @@ class AppLockAuthManager {
      */
     fun authenticateWithBiometrics(
         activity: FragmentActivity,
-        title: String = "Unlock Photon Gallery",
+        title: String = "Unlock MaterialGallery",
         subtitle: String = "Authenticate to access your photos",
         negativeButtonText: String = "Use PIN",
         onSuccess: () -> Unit,
