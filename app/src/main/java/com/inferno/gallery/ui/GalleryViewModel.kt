@@ -4922,9 +4922,9 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     }.cachedIn(viewModelScope)
 
     companion object {
-        private val headerFormatterSameYear = java.time.format.DateTimeFormatter.ofPattern("MMM d", java.util.Locale.getDefault())
-        private val headerFormatterWithYear = java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy", java.util.Locale.getDefault())
-        private val monthHeaderFormatter = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.getDefault())
+        private val headerFormatterSameYear = java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "MMMd"), java.util.Locale.getDefault())
+        private val headerFormatterWithYear = java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "yMMMd"), java.util.Locale.getDefault())
+        private val monthHeaderFormatter = java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "yMMMM"), java.util.Locale.getDefault())
         private val headerCache = java.util.concurrent.ConcurrentHashMap<Long, String>()
         private val monthHeaderCache = java.util.concurrent.ConcurrentHashMap<Int, String>()
 
@@ -4943,8 +4943,8 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
                     val yesterday = today.minusDays(1)
 
                     when {
-                        itemDate == today -> "Today"
-                        itemDate == yesterday -> "Yesterday"
+                        itemDate == today -> if (java.util.Locale.getDefault().language == "ru") "Сегодня" else "Today"
+                        itemDate == yesterday -> if (java.util.Locale.getDefault().language == "ru") "Вчера" else "Yesterday"
                         itemDate.year == today.year -> itemDate.format(headerFormatterSameYear)
                         else -> itemDate.format(headerFormatterWithYear)
                     }
