@@ -511,7 +511,11 @@ fun GalleryScreen(
         if (showScaleSwitcher && !isSelectionMode && timelineLayoutMode != TimelineLayoutMode.EDITORIAL_MOSAIC) {
             TimelineScaleSwitcher(
                 selected = scale,
-                onSelect = { scale = it },
+                onSelect = {
+                    scale = it
+                    // the date under the title only belongs to the full grid
+                    if (it != TimelineScale.ALL) viewModel.visibleDate.value = ""
+                },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = contentPadding.calculateBottomPadding() + 8.dp)

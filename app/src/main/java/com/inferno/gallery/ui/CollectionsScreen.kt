@@ -1632,7 +1632,6 @@ private fun CollectionsAlbumsRow(
                 androidx.compose.foundation.layout.Column(
                     modifier = Modifier
                         .width(144.dp)
-                        .clip(ShapeLargeIncreased)
                         .clickable { onAlbumClick(album.bucketName) }
                 ) {
                     AsyncImage(

@@ -4943,8 +4943,8 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
                     val yesterday = today.minusDays(1)
 
                     when {
-                        itemDate == today -> if (java.util.Locale.getDefault().language == "ru") "Сегодня" else "Today"
-                        itemDate == yesterday -> if (java.util.Locale.getDefault().language == "ru") "Вчера" else "Yesterday"
+                        itemDate == today -> "Today"
+                        itemDate == yesterday -> "Yesterday"
                         itemDate.year == today.year -> itemDate.format(headerFormatterSameYear)
                         else -> itemDate.format(headerFormatterWithYear)
                     }

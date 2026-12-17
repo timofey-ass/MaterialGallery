@@ -43,6 +43,7 @@ def png(path, hue):
 apk = glob.glob("app/build/outputs/apk/debug/*.apk")[0]
 adb("install", "-g", apk, check=True)
 adb("shell", "appops", "set", PKG, "MANAGE_EXTERNAL_STORAGE", "allow")
+adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "ru-RU")
 adb("shell", "mkdir", "-p", "/sdcard/DCIM/Camera", "/sdcard/Pictures/Screenshots")
 for i in range(40):
     png("p.png", i / 40)

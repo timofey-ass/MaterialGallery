@@ -940,7 +940,11 @@ fun MainAppLayout(
                                     )
                                     if (currentRoute == "photos" && visibleDate.isNotEmpty()) {
                                         Text(
-                                            visibleDate,
+                                            when (visibleDate) {
+                                                "Today" -> stringResource(R.string.today)
+                                                "Yesterday" -> stringResource(R.string.yesterday)
+                                                else -> visibleDate
+                                            },
                                             style = MaterialTheme.typography.labelLarge,
                                             color = Color.White
                                         )
