@@ -1,4 +1,5 @@
 package com.inferno.gallery.ui
+import androidx.compose.ui.graphics.luminance
 import com.inferno.gallery.data.MediaUriUtils
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.ButtonDefaults
@@ -462,7 +463,9 @@ fun MainAppLayout(
     }
 
     val isHomeScreen = currentRoute == "photos" || currentRoute == null
-    val isCollapsibleTopBarActive = isHomeScreen && !isSelectionMode
+    val isPhotoOverlayBar = !isSelectionMode &&
+        (currentRoute == "photos" || currentRoute == "videos")
+    val isCollapsibleTopBarActive = isHomeScreen && !isSelectionMode && !isPhotoOverlayBar
 
     var topBarOffsetY by remember { mutableFloatStateOf(0f) }
     var topBarHeightPx by remember { mutableFloatStateOf(0f) }
@@ -572,6 +575,16 @@ fun MainAppLayout(
     val isMainScreen = currentRoute == "photos" || currentRoute == "videos" || currentRoute == "albums" || currentRoute == "collections" || currentRoute == "search" || currentRoute == null
     val isAlbumScreen = currentRoute == "album/{bucketName}"
 
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    androidx.compose.runtime.SideEffect {
+        val window = (hostView.context as? android.app.Activity)?.window ?: return@SideEffect
+        if (currentRoute in listOf("photos", "videos", "albums", "collections", "search")) {
+            androidx.core.view.WindowCompat.getInsetsController(window, hostView)
+                .isAppearanceLightStatusBars = !isPhotoOverlayBar && !isDarkSurface
+        }
+    }
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -599,7 +612,19 @@ fun MainAppLayout(
                                 (1f + topBarOffsetY / (topBarHeightPx * 0.7f)).coerceIn(0f, 1f)
                             } else 1f
                         }
-                        .background(topBarColor)
+                        .then(
+                            if (isPhotoOverlayBar) {
+                                Modifier.background(
+                                    Brush.verticalGradient(
+                                        0f to Color.Black.copy(alpha = 0.72f),
+                                        0.55f to Color.Black.copy(alpha = 0.40f),
+                                        1f to Color.Transparent
+                                    )
+                                )
+                            } else {
+                                Modifier.background(topBarColor)
+                            }
+                        )
                         .statusBarsPadding()
                         .onGloballyPositioned { coords ->
                             if (coords.size.height > 0) {
@@ -887,7 +912,7 @@ fun MainAppLayout(
                         }
                     } else {
                         Surface(
-                            color = topBarColor,
+                            color = if (isPhotoOverlayBar) Color.Transparent else topBarColor,
                             shadowElevation = 0.dp
                         ) {
                             Row(
@@ -909,6 +934,7 @@ fun MainAppLayout(
                                 Text(
                                     titleText,
                                     style = mainScreenTitleStyle(),
+                                    color = if (isPhotoOverlayBar) Color.White else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(start = 12.dp)
                                 )
                                 Row(

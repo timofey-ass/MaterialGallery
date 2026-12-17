@@ -963,7 +963,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private val _sortOrder = MutableStateFlow(SortOrder.NewToOld)
+    private val _sortOrder = MutableStateFlow(SortOrder.OldToNew)
     val sortOrder: StateFlow<SortOrder> = _sortOrder.asStateFlow()
 
     private val _albumSortOrder = MutableStateFlow(SortOrder.NameAsc)
@@ -1511,7 +1511,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     init {
         viewModelScope.launch {
             settingsRepository.sortOrderFlow.collect { raw ->
-                val parsed = try { SortOrder.valueOf(raw) } catch (e: Exception) { SortOrder.NewToOld }
+                val parsed = try { SortOrder.valueOf(raw) } catch (e: Exception) { SortOrder.OldToNew }
                 if (_sortOrder.value != parsed) {
                     _sortOrder.value = parsed
                 }

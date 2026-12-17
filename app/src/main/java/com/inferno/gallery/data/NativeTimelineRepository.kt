@@ -83,7 +83,7 @@ class NativeTimelineRepository(
     private val _filterIndex = MutableStateFlow(0)
     val filterIndex: StateFlow<Int> = _filterIndex.asStateFlow()
 
-    private val _sortOrder = MutableStateFlow(SortOrder.NewToOld)
+    private val _sortOrder = MutableStateFlow(SortOrder.OldToNew)
     val sortOrder: StateFlow<SortOrder> = _sortOrder.asStateFlow()
 
     private val _viewMode = MutableStateFlow(ViewMode.Grouped)

@@ -194,8 +194,10 @@ fun NativePhotonGrid(
     onScrollDateStateChanged: ((visible: Boolean, dateText: String) -> Unit)? = null,
     showFastScroller: Boolean = true,
     showFastScrollerDateBubble: Boolean = true,
-    onFastScrollStateChanged: ((Boolean) -> Unit)? = null
+    onFastScrollStateChanged: ((Boolean) -> Unit)? = null,
+    anchorToEnd: Boolean = false
 ) {
+    val currentAnchorToEnd by rememberUpdatedState(anchorToEnd)
     val context = LocalContext.current
     val imageLoader = remember(context) { context.imageLoader }
     val density = LocalDensity.current
@@ -272,15 +274,20 @@ fun NativePhotonGrid(
     var lastSubmittedKey by remember { mutableStateOf(scrollToTopKey) }
     var lastSubmittedItems by remember { mutableStateOf<List<NativeTimelineItem>?>(null) }
 
+    fun scrollHome(rv: RecyclerView?) {
+        val lm = rv?.layoutManager as? GridLayoutManager ?: return
+        val last = (rv.adapter?.itemCount ?: 0) - 1
+        lm.scrollToPositionWithOffset(if (currentAnchorToEnd && last > 0) last else 0, 0)
+    }
+
     if (scrollToTopTrigger != null) {
         LaunchedEffect(scrollToTopTrigger) {
             scrollToTopTrigger.collect {
                 hasRestoredScroll = true
                 isPinnedToTop[0] = true
-                (targetRecyclerView?.layoutManager as? GridLayoutManager)?.scrollToPositionWithOffset(0, 0)
-                    ?: targetRecyclerView?.scrollToPosition(0)
+                scrollHome(targetRecyclerView)
                 currentOnScrolledAwayFromTop?.invoke(false)
-                currentOnSaveScrollPosition?.invoke(0, 0)
+                if (!currentAnchorToEnd) currentOnSaveScrollPosition?.invoke(0, 0)
             }
         }
     }
@@ -291,10 +298,9 @@ fun NativePhotonGrid(
             lastScrollToTopKey = scrollToTopKey
             hasRestoredScroll = true
             isPinnedToTop[0] = true
-            (targetRecyclerView?.layoutManager as? GridLayoutManager)?.scrollToPositionWithOffset(0, 0)
-                ?: targetRecyclerView?.scrollToPosition(0)
+            scrollHome(targetRecyclerView)
             currentOnScrolledAwayFromTop?.invoke(false)
-            currentOnSaveScrollPosition?.invoke(0, 0)
+            if (!currentAnchorToEnd) currentOnSaveScrollPosition?.invoke(0, 0)
         }
     }
 
@@ -463,9 +469,13 @@ fun NativePhotonGrid(
                                     val lm = recyclerView.layoutManager as? GridLayoutManager
                                     val firstPos = lm?.findFirstVisibleItemPosition() ?: 0
                                     val firstView = if (firstPos == 0) lm?.findViewByPosition(0) else null
-                                    isPinnedToTop[0] = firstPos <= 0 &&
-                                        !recyclerView.canScrollVertically(-1) &&
-                                        (firstView == null || firstView.top >= recyclerView.paddingTop - 4)
+                                    isPinnedToTop[0] = if (currentAnchorToEnd) {
+                                        !recyclerView.canScrollVertically(1)
+                                    } else {
+                                        firstPos <= 0 &&
+                                            !recyclerView.canScrollVertically(-1) &&
+                                            (firstView == null || firstView.top >= recyclerView.paddingTop - 4)
+                                    }
                                     userInitiatedScroll = false
                                 }
                                 hideDatePillRunnable?.let { recyclerView.removeCallbacks(it) }
@@ -492,9 +502,13 @@ fun NativePhotonGrid(
                             if (recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
                                 val firstPos = lm.findFirstVisibleItemPosition()
                                 val firstView = if (firstPos == 0) lm.findViewByPosition(0) else null
-                                isPinnedToTop[0] = firstPos <= 0 &&
-                                    !recyclerView.canScrollVertically(-1) &&
-                                    (firstView == null || firstView.top >= recyclerView.paddingTop - 4)
+                                isPinnedToTop[0] = if (currentAnchorToEnd) {
+                                    !recyclerView.canScrollVertically(1)
+                                } else {
+                                    firstPos <= 0 &&
+                                        !recyclerView.canScrollVertically(-1) &&
+                                        (firstView == null || firstView.top >= recyclerView.paddingTop - 4)
+                                }
                             } else if (isPinnedToTop[0]) {
                                 // Ignore synthetic layout-shift scroll callbacks while pinned at the top
                                 emitScrolledAway(false)
@@ -740,11 +754,11 @@ fun NativePhotonGrid(
                             layoutManager.spanSizeLookup.invalidateSpanIndexCache()
                             recyclerView.invalidateItemDecorations()
                             if (shouldPinTop && isPinnedToTop[0] && recyclerView.scrollState == RecyclerView.SCROLL_STATE_IDLE && adapter.itemCount > 0) {
-                                layoutManager.scrollToPositionWithOffset(0, 0)
+                                scrollHome(recyclerView)
                                 currentOnScrolledAwayFromTop?.invoke(false)
                                 recyclerView.post {
                                     if (isPinnedToTop[0] && recyclerView.scrollState == RecyclerView.SCROLL_STATE_IDLE && adapter.itemCount > 0) {
-                                        layoutManager.scrollToPositionWithOffset(0, 0)
+                                        scrollHome(recyclerView)
                                         currentOnScrolledAwayFromTop?.invoke(false)
                                     }
                                 }
@@ -851,7 +865,8 @@ fun NativePhotonGrid(
     onScrollDateStateChanged: ((visible: Boolean, dateText: String) -> Unit)? = null,
     showFastScroller: Boolean = true,
     showFastScrollerDateBubble: Boolean = true,
-    onFastScrollStateChanged: ((Boolean) -> Unit)? = null
+    onFastScrollStateChanged: ((Boolean) -> Unit)? = null,
+    anchorToEnd: Boolean = false
 ) = NativePhotonGrid(
     items = items,
     modifier = modifier,
@@ -879,7 +894,8 @@ fun NativePhotonGrid(
     onScrollDateStateChanged = onScrollDateStateChanged,
     showFastScroller = showFastScroller,
     showFastScrollerDateBubble = showFastScrollerDateBubble,
-    onFastScrollStateChanged = onFastScrollStateChanged
+    onFastScrollStateChanged = onFastScrollStateChanged,
+    anchorToEnd = anchorToEnd
 )
 
 /**

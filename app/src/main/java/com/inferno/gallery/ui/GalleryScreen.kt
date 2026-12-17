@@ -244,6 +244,9 @@ fun GalleryScreen(
         sortOrder == SortOrder.DateModifiedNewToOld ||
         sortOrder == SortOrder.DateModifiedOldToNew
     val showDateBadge = !com.inferno.gallery.data.BucketNames.isFlatGridBucket(bucketName) && isDateSorted
+    // iPhone-style: oldest at the top, open at the newest photo at the bottom
+    val anchorToEnd = showDateBadge &&
+        (sortOrder == SortOrder.OldToNew || sortOrder == SortOrder.DateModifiedOldToNew)
     val showFastScroller = com.inferno.gallery.data.BucketNames.supportsFastScroller(bucketName)
 
     var showNativeDateBadge by remember { mutableStateOf(false) }
@@ -457,7 +460,8 @@ fun GalleryScreen(
                     onEndDragSelection = onEndDragSelectionStable,
                     thumbnailCornerRadius = thumbnailCornerRadius,
                     contentPadding = contentPadding,
-                    headerContent = memoriesHeaderContent,
+                    headerContent = if (anchorToEnd) null else memoriesHeaderContent,
+                    anchorToEnd = anchorToEnd,
                     scrollToTopTrigger = if (bucketName == com.inferno.gallery.data.BucketNames.VIDEOS) {
                         viewModel.videosScrollToTopTrigger
                     } else {
@@ -548,7 +552,7 @@ fun GalleryScreen(
 
         // ── Top Gradient Scrim (Refined Status Bar & Notch Vignette) ──────────
         val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        if (contentPadding.calculateTopPadding() > 0.dp) {
+        if (!anchorToEnd && contentPadding.calculateTopPadding() > 0.dp) {
             val scrimHeight = statusBarTop + 16.dp
             val scrimColor = MaterialTheme.colorScheme.surfaceContainerLow
             Box(

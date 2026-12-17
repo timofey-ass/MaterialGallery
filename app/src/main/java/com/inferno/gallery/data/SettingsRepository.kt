@@ -409,7 +409,7 @@ class SettingsRepository private constructor(private val context: Context) {
 
     val sortOrderFlow: Flow<String> = context.dataStore.data
         .map { preferences ->
-            preferences[SORT_ORDER] ?: "NewToOld"
+            preferences[SORT_ORDER] ?: "OldToNew"
         }
 
     val albumSortOrderFlow: Flow<String> = context.dataStore.data
