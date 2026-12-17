@@ -583,7 +583,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val pillLabelMode: StateFlow<com.inferno.gallery.data.PillLabelMode> = repository.pillLabelModeFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = com.inferno.gallery.data.PillLabelMode.ICONS_ONLY
+        initialValue = com.inferno.gallery.data.PillLabelMode.ALL_LABELS
     )
 
     fun setShowPillLabels(show: Boolean) {

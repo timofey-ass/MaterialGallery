@@ -963,6 +963,9 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Date of the topmost visible photo, shown under the title like on iPhone. */
+    val visibleDate = MutableStateFlow("")
+
     private val _sortOrder = MutableStateFlow(SortOrder.OldToNew)
     val sortOrder: StateFlow<SortOrder> = _sortOrder.asStateFlow()
 
@@ -1036,7 +1039,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     val pillLabelMode: StateFlow<com.inferno.gallery.data.PillLabelMode> = settingsRepository.pillLabelModeFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = com.inferno.gallery.data.PillLabelMode.ICONS_ONLY
+        initialValue = com.inferno.gallery.data.PillLabelMode.ALL_LABELS
     )
 
     val timelineLayoutMode: StateFlow<com.inferno.gallery.data.TimelineLayoutMode> = settingsRepository.timelineLayoutModeFlow.stateIn(

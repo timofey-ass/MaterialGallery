@@ -918,7 +918,7 @@ fun MainAppLayout(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(56.dp)
+                                    .height(64.dp)
                                     .padding(horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
@@ -931,12 +931,21 @@ fun MainAppLayout(
                                     "search" -> stringResource(R.string.nav_search)
                                     else -> stringResource(R.string.app_name)
                                 }
-                                Text(
-                                    titleText,
-                                    style = mainScreenTitleStyle(),
-                                    color = if (isPhotoOverlayBar) Color.White else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(start = 12.dp)
-                                )
+                                val visibleDate by viewModel.visibleDate.collectAsState()
+                                Column(modifier = Modifier.padding(start = 12.dp)) {
+                                    Text(
+                                        titleText,
+                                        style = mainScreenTitleStyle(),
+                                        color = if (isPhotoOverlayBar) Color.White else MaterialTheme.colorScheme.onSurface
+                                    )
+                                    if (currentRoute == "photos" && visibleDate.isNotEmpty()) {
+                                        Text(
+                                            visibleDate,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),

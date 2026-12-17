@@ -195,8 +195,10 @@ fun NativePhotonGrid(
     showFastScroller: Boolean = true,
     showFastScrollerDateBubble: Boolean = true,
     onFastScrollStateChanged: ((Boolean) -> Unit)? = null,
-    anchorToEnd: Boolean = false
+    anchorToEnd: Boolean = false,
+    onTopDateChanged: ((String) -> Unit)? = null
 ) {
+    val currentOnTopDateChanged by rememberUpdatedState(onTopDateChanged)
     val currentAnchorToEnd by rememberUpdatedState(anchorToEnd)
     val context = LocalContext.current
     val imageLoader = remember(context) { context.imageLoader }
@@ -498,6 +500,14 @@ fun NativePhotonGrid(
 
                         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                             super.onScrolled(recyclerView, dx, dy)
+                            currentOnTopDateChanged?.let { report ->
+                                val manager = recyclerView.layoutManager as? GridLayoutManager
+                                val pos = manager?.findFirstVisibleItemPosition() ?: RecyclerView.NO_POSITION
+                                val media = if (pos >= 0) {
+                                    (recyclerView.adapter as? NativePhotonAdapter)?.getItem(pos) as? NativeTimelineItem.Media
+                                } else null
+                                if (media != null) report(GalleryViewModel.formatGroupHeader(media.dateAdded))
+                            }
                             val lm = recyclerView.layoutManager as? GridLayoutManager ?: return
                             if (recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
                                 val firstPos = lm.findFirstVisibleItemPosition()
@@ -866,7 +876,8 @@ fun NativePhotonGrid(
     showFastScroller: Boolean = true,
     showFastScrollerDateBubble: Boolean = true,
     onFastScrollStateChanged: ((Boolean) -> Unit)? = null,
-    anchorToEnd: Boolean = false
+    anchorToEnd: Boolean = false,
+    onTopDateChanged: ((String) -> Unit)? = null
 ) = NativePhotonGrid(
     items = items,
     modifier = modifier,
@@ -895,7 +906,8 @@ fun NativePhotonGrid(
     showFastScroller = showFastScroller,
     showFastScrollerDateBubble = showFastScrollerDateBubble,
     onFastScrollStateChanged = onFastScrollStateChanged,
-    anchorToEnd = anchorToEnd
+    anchorToEnd = anchorToEnd,
+    onTopDateChanged = onTopDateChanged
 )
 
 /**

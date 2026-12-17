@@ -247,6 +247,8 @@ fun GalleryScreen(
     // iPhone-style: oldest at the top, open at the newest photo at the bottom
     val anchorToEnd = showDateBadge &&
         (sortOrder == SortOrder.OldToNew || sortOrder == SortOrder.DateModifiedOldToNew)
+    var scale by rememberSaveable { mutableStateOf(TimelineScale.ALL) }
+    val showScaleSwitcher = anchorToEnd && isMainTab && bucketName == null
     val showFastScroller = com.inferno.gallery.data.BucketNames.supportsFastScroller(bucketName)
 
     var showNativeDateBadge by remember { mutableStateOf(false) }
@@ -442,8 +444,26 @@ fun GalleryScreen(
                 val nativeScrollToTopKey = remember(selectedFilterIndex, bucketName, sortOrder, viewMode) {
                     Triple(selectedFilterIndex, bucketName, sortOrder to viewMode)
                 }
-                com.inferno.gallery.ui.components.NativePhotonGrid(
-                    items = nativeTimelineItems,
+                // One continuous grid without date headers, as on iPhone
+                val gridItems = remember(nativeTimelineItems, anchorToEnd) {
+                    if (anchorToEnd) {
+                        nativeTimelineItems.filterIsInstance<com.inferno.gallery.data.NativeTimelineItem.Media>()
+                    } else {
+                        nativeTimelineItems
+                    }
+                }
+                if (showScaleSwitcher && scale != TimelineScale.ALL) {
+                    TimelineCards(
+                        items = gridItems,
+                        scale = scale,
+                        contentPadding = contentPadding,
+                        onOpen = { index ->
+                            viewModel.saveGridScrollPosition(bucketName, index.coerceAtLeast(1), 0)
+                            scale = TimelineScale.ALL
+                        }
+                    )
+                } else com.inferno.gallery.ui.components.NativePhotonGrid(
+                    items = gridItems,
                     initialFirstVisibleItemIndex = savedIndex,
                     initialFirstVisibleItemScrollOffset = savedOffset,
                     gridCellsCount = gridCellsCount,
@@ -459,7 +479,15 @@ fun GalleryScreen(
                     onUpdateDragSelection = onUpdateDragSelectionStable,
                     onEndDragSelection = onEndDragSelectionStable,
                     thumbnailCornerRadius = thumbnailCornerRadius,
-                    contentPadding = contentPadding,
+                    contentPadding = if (showScaleSwitcher) {
+                        PaddingValues(
+                            top = contentPadding.calculateTopPadding(),
+                            bottom = contentPadding.calculateBottomPadding() + 56.dp
+                        )
+                    } else contentPadding,
+                    onTopDateChanged = remember(viewModel, anchorToEnd) {
+                        if (anchorToEnd) { date: String -> viewModel.visibleDate.value = date } else null
+                    },
                     headerContent = if (anchorToEnd) null else memoriesHeaderContent,
                     anchorToEnd = anchorToEnd,
                     scrollToTopTrigger = if (bucketName == com.inferno.gallery.data.BucketNames.VIDEOS) {
@@ -470,7 +498,7 @@ fun GalleryScreen(
                     scrollToTopKey = nativeScrollToTopKey,
                     onScrolledAwayFromTop = onScrolledAwayFromTopStable,
                     onSaveScrollPosition = onSaveScrollPositionStable,
-                    onScrollDateStateChanged = if (showDateBadge) onScrollDateStateChangedStable else null,
+                    onScrollDateStateChanged = if (showDateBadge && !anchorToEnd) onScrollDateStateChangedStable else null,
                     showFastScroller = showFastScroller,
                     showFastScrollerDateBubble = showDateBadge,
                     onFastScrollStateChanged = remember(viewModel) {
@@ -478,6 +506,16 @@ fun GalleryScreen(
                     }
                 )
             }
+        }
+
+        if (showScaleSwitcher && !isSelectionMode && timelineLayoutMode != TimelineLayoutMode.EDITORIAL_MOSAIC) {
+            TimelineScaleSwitcher(
+                selected = scale,
+                onSelect = { scale = it },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = contentPadding.calculateBottomPadding() + 8.dp)
+            )
         }
 
         // ── Initial sync loading ────────────────────────────────────────────

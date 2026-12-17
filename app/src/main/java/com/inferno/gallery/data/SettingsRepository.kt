@@ -457,7 +457,7 @@ class SettingsRepository private constructor(private val context: Context) {
             } else if (preferences[SHOW_PILL_LABELS] == true) {
                 PillLabelMode.ALL_LABELS
             } else {
-                PillLabelMode.ICONS_ONLY
+                PillLabelMode.ALL_LABELS
             }
         }
 
@@ -1080,7 +1080,7 @@ class SettingsRepository private constructor(private val context: Context) {
 
     val gridCellsCountFlow: Flow<Int> = context.dataStore.data
         .map { preferences ->
-            preferences[GRID_CELLS_COUNT] ?: 4
+            preferences[GRID_CELLS_COUNT] ?: 3
         }
 
     suspend fun updateGridCellsCount(count: Int) {
