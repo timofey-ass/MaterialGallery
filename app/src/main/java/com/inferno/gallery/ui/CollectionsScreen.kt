@@ -7,6 +7,7 @@
 
 package com.inferno.gallery.ui
 
+import com.inferno.gallery.ui.utils.bounceClick
 import android.graphics.Matrix
 import android.graphics.RectF
 import android.net.Uri
@@ -1632,7 +1633,7 @@ private fun CollectionsAlbumsRow(
                 androidx.compose.foundation.layout.Column(
                     modifier = Modifier
                         .width(144.dp)
-                        .clickable { onAlbumClick(album.bucketName) }
+                        .bounceClick { onAlbumClick(album.bucketName) }
                 ) {
                     AsyncImage(
                         model = album.coverUri,

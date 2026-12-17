@@ -1,5 +1,6 @@
 package com.inferno.gallery.ui
 
+import com.inferno.gallery.ui.utils.bouncePress
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -340,10 +341,7 @@ fun FloatingNavigationPill(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = searchTouchScale
-                            scaleY = searchTouchScale
-                        }
+                        .bouncePress(searchInteractionSource)
                         .clip(CircleShape)
                         .combinedClickable(
                             interactionSource = searchInteractionSource,
@@ -672,10 +670,7 @@ private fun PillDockSlotItem(
     Box(
         modifier = modifier
             .then(sizeModifier)
-            .graphicsLayer {
-                scaleX = touchScale
-                scaleY = touchScale
-            }
+            .bouncePress(interactionSource)
             .clip(CircleShape)
             .background(activeSlotBg, CircleShape)
             .combinedClickable(

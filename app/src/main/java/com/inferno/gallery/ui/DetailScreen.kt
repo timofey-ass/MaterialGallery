@@ -1,5 +1,6 @@
 package com.inferno.gallery.ui
 
+import com.inferno.gallery.ui.utils.tick
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.material3.FilledTonalIconButton
@@ -1803,6 +1804,15 @@ fun DetailScreen(
         }
 
         Box(modifier = Modifier.fillMaxSize().then(containerClipModifier)) {
+        // a tick for every photo swiped past, like the iPhone scrubber
+        val pageTickView = androidx.compose.ui.platform.LocalView.current
+        LaunchedEffect(pagerState) {
+            var last = -1
+            androidx.compose.runtime.snapshotFlow { pagerState.settledPage }.collect { page ->
+                if (last != -1 && page != last) pageTickView.tick()
+                last = page
+            }
+        }
         HorizontalPager(
             state = pagerState,
             userScrollEnabled = ((currentScale <= 1.05f && kotlin.math.abs(dismissOffsetY.value) < 4f) || isFilmstripOverview) && !isDraggingTextSelection,

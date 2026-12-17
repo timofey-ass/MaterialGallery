@@ -29,7 +29,7 @@ object PremiumHapticsManager {
     @Volatile
     var enabled: Boolean = true
     @Volatile
-    var strength: Float = 0.5f // 0.0f to 1.0f
+    var strength: Float = 0.85f // 0.0f to 1.0f
 }
 
 // ── View-level haptic helpers ───────────────────────────────────────
@@ -49,9 +49,9 @@ fun View.tick() {
                         .setUsage(VibrationAttributes.USAGE_TOUCH)
                         .build()
 
-                    if (vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK)) {
+                    if (vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) {
                         val effect = VibrationEffect.startComposition()
-                            .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, strength)
+                            .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, strength)
                             .compose()
                         safeVibrate(vibrator, effect, attrs)
                         return

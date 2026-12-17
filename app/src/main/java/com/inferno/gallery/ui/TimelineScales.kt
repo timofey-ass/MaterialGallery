@@ -1,5 +1,12 @@
 package com.inferno.gallery.ui
 
+import com.inferno.gallery.ui.utils.rubberSpring
+import com.inferno.gallery.ui.utils.bounceClick
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +74,6 @@ fun TimelineCards(
         }
         result.values.toList().asReversed()
     }
-    val view = LocalView.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         reverseLayout = true,
@@ -80,15 +86,18 @@ fun TimelineCards(
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom)
     ) {
         items(cards, key = { it.title }) { card ->
+            val appear = remember { Animatable(0.82f) }
+            LaunchedEffect(Unit) { appear.animateTo(1f, rubberSpring()) }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(4f / 3f)
-                    .clip(RoundedCornerShape(28.dp))
-                    .clickable {
-                        view.tick()
-                        onOpen(card.firstIndex)
+                    .graphicsLayer {
+                        scaleX = appear.value
+                        scaleY = appear.value
                     }
+                    .bounceClick { onOpen(card.firstIndex) }
+                    .clip(RoundedCornerShape(28.dp))
             ) {
                 AsyncImage(
                     model = card.cover.uriString,
@@ -116,7 +125,6 @@ fun TimelineScaleSwitcher(
     onSelect: (TimelineScale) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val view = LocalView.current
     Surface(
         modifier = modifier,
         shape = CircleShape,
@@ -126,19 +134,18 @@ fun TimelineScaleSwitcher(
         Row(modifier = Modifier.padding(4.dp)) {
             TimelineScale.entries.forEach { scale ->
                 val active = scale == selected
+                val background by animateColorAsState(
+                    if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                    label = "scaleBackground"
+                )
                 Text(
                     text = stringResource(scale.labelRes),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
+                        .bounceClick { if (!active) onSelect(scale) }
                         .clip(CircleShape)
-                        .background(if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                        .clickable {
-                            if (!active) {
-                                view.tick()
-                                onSelect(scale)
-                            }
-                        }
+                        .background(background)
                         .padding(horizontal = 18.dp, vertical = 9.dp)
                 )
             }

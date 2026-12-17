@@ -196,8 +196,10 @@ fun NativePhotonGrid(
     showFastScrollerDateBubble: Boolean = true,
     onFastScrollStateChanged: ((Boolean) -> Unit)? = null,
     anchorToEnd: Boolean = false,
-    onTopDateChanged: ((String) -> Unit)? = null
+    onTopDateChanged: ((String) -> Unit)? = null,
+    onHideChrome: ((Boolean) -> Unit)? = null
 ) {
+    val currentOnHideChrome by rememberUpdatedState(onHideChrome)
     val currentOnTopDateChanged by rememberUpdatedState(onTopDateChanged)
     val currentAnchorToEnd by rememberUpdatedState(anchorToEnd)
     val context = LocalContext.current
@@ -500,6 +502,12 @@ fun NativePhotonGrid(
 
                         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                             super.onScrolled(recyclerView, dx, dy)
+                            if (recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
+                                when {
+                                    !recyclerView.canScrollVertically(1) || dy > 6 -> currentOnHideChrome?.invoke(false)
+                                    dy < -6 -> currentOnHideChrome?.invoke(true)
+                                }
+                            }
                             currentOnTopDateChanged?.let { report ->
                                 val manager = recyclerView.layoutManager as? GridLayoutManager
                                 val pos = manager?.findFirstVisibleItemPosition() ?: RecyclerView.NO_POSITION
@@ -877,7 +885,8 @@ fun NativePhotonGrid(
     showFastScrollerDateBubble: Boolean = true,
     onFastScrollStateChanged: ((Boolean) -> Unit)? = null,
     anchorToEnd: Boolean = false,
-    onTopDateChanged: ((String) -> Unit)? = null
+    onTopDateChanged: ((String) -> Unit)? = null,
+    onHideChrome: ((Boolean) -> Unit)? = null
 ) = NativePhotonGrid(
     items = items,
     modifier = modifier,
@@ -907,7 +916,8 @@ fun NativePhotonGrid(
     showFastScrollerDateBubble = showFastScrollerDateBubble,
     onFastScrollStateChanged = onFastScrollStateChanged,
     anchorToEnd = anchorToEnd,
-    onTopDateChanged = onTopDateChanged
+    onTopDateChanged = onTopDateChanged,
+    onHideChrome = onHideChrome
 )
 
 /**
@@ -1457,7 +1467,20 @@ private class MediaViewHolder(
     private var boundCornerRadiusDp: Float = 0f
 
     init {
+        // rubber squeeze under the finger
+        itemView.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN ->
+                    v.animate().scaleX(0.9f).scaleY(0.9f).setStartDelay(40).setDuration(120)
+                        .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL ->
+                    v.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(380)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(5f)).start()
+            }
+            false
+        }
         itemView.setOnClickListener {
+            itemView.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
             val pos = bindingAdapterPosition
             if (pos != RecyclerView.NO_POSITION) {
                 val rect = if (itemView.width > 0 && itemView.height > 0) {

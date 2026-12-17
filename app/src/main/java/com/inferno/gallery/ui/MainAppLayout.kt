@@ -1002,12 +1002,22 @@ fun MainAppLayout(
         bottomBar = {
             val isFastScrolling by viewModel.isFastScrolling.collectAsState()
             val isDockVisible = isMainScreen && !isSelectionMode && !isFastScrolling
+            // Translate instead of removing, so the grid padding (and scroll position) stays put
+            val chromeHidden by viewModel.chromeHidden.collectAsState()
+            val hideFraction by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = if (chromeHidden && currentRoute == "photos") 1f else 0f,
+                animationSpec = spring(dampingRatio = 0.6f, stiffness = 300f),
+                label = "dockHide"
+            )
+            LaunchedEffect(currentRoute) { viewModel.chromeHidden.value = false }
             AnimatedVisibility(
+                modifier = Modifier.graphicsLayer { translationY = hideFraction * (size.height + 48.dp.toPx()) },
                 visible = isDockVisible,
-                enter = slideInVertically(initialOffsetY = { it }),
+                enter = slideInVertically(spring(dampingRatio = 0.55f, stiffness = 350f)) { it },
                 exit = slideOutVertically(targetOffsetY = { it })
             ) {
                 val onNavigateToPhotos = {
+                    viewModel.chromeHidden.value = false
                     if (nestedNavController.currentDestination?.route == "photos") {
                         viewModel.triggerPhotosScrollToTop()
                     } else {

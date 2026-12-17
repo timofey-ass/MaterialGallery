@@ -488,6 +488,9 @@ fun GalleryScreen(
                     onTopDateChanged = remember(viewModel, anchorToEnd) {
                         if (anchorToEnd) { date: String -> viewModel.visibleDate.value = date } else null
                     },
+                    onHideChrome = remember(viewModel, showScaleSwitcher) {
+                        if (showScaleSwitcher) { hide: Boolean -> viewModel.chromeHidden.value = hide } else null
+                    },
                     headerContent = if (anchorToEnd) null else memoriesHeaderContent,
                     anchorToEnd = anchorToEnd,
                     scrollToTopTrigger = if (bucketName == com.inferno.gallery.data.BucketNames.VIDEOS) {
@@ -509,16 +512,25 @@ fun GalleryScreen(
         }
 
         if (showScaleSwitcher && !isSelectionMode && timelineLayoutMode != TimelineLayoutMode.EDITORIAL_MOSAIC) {
+            val chromeHidden by viewModel.chromeHidden.collectAsState()
+            val hideFraction by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = if (chromeHidden) 1f else 0f,
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 300f),
+                label = "switcherHide"
+            )
+            val hideDistance = contentPadding.calculateBottomPadding() + 120.dp
             TimelineScaleSwitcher(
                 selected = scale,
                 onSelect = {
                     scale = it
+                    viewModel.chromeHidden.value = false
                     // the date under the title only belongs to the full grid
                     if (it != TimelineScale.ALL) viewModel.visibleDate.value = ""
                 },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = contentPadding.calculateBottomPadding() + 8.dp)
+                    .graphicsLayer { translationY = hideFraction * hideDistance.toPx() }
             )
         }
 

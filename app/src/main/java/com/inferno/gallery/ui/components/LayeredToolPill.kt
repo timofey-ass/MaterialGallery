@@ -1,5 +1,7 @@
 package com.inferno.gallery.ui.components
 
+import com.inferno.gallery.ui.utils.tick
+import com.inferno.gallery.ui.utils.bouncePress
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -99,26 +101,23 @@ fun LayeredToolTile(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed && enabled) 0.92f else 1f,
-        animationSpec = MotionTokens.bouncySpring(),
-        label = "layeredToolTileScale"
-    )
+    val view = androidx.compose.ui.platform.LocalView.current
 
     Surface(
         modifier = modifier
             .fillMaxHeight()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+            .then(
+                if (enabled) Modifier.bouncePress(interactionSource) else Modifier
+            )
             .clip(tileShape)
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true, color = tint.copy(alpha = 0.15f)),
-                onClick = onClick
+                onClick = {
+                    view.tick()
+                    onClick()
+                }
             ),
         shape = tileShape,
         color = if (enabled) containerColor else containerColor.copy(alpha = 0.38f),

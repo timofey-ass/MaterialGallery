@@ -893,7 +893,7 @@ class SettingsRepository private constructor(private val context: Context) {
 
     val hapticsStrengthFlow: Flow<Float> = context.dataStore.data
         .map { preferences ->
-            preferences[HAPTICS_STRENGTH] ?: 0.5f
+            preferences[HAPTICS_STRENGTH] ?: 0.85f
         }
 
     suspend fun updateHapticsStrength(strength: Float) {

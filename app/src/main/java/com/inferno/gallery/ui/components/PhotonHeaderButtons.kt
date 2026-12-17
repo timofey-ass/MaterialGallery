@@ -1,5 +1,7 @@
 package com.inferno.gallery.ui.components
 
+import com.inferno.gallery.ui.utils.bouncePress
+import com.inferno.gallery.ui.utils.tick
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -49,21 +51,16 @@ fun PhotonHeaderIconButton(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable () -> Unit
 ) {
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else 1f,
-        animationSpec = MotionTokens.bouncySpring(),
-        label = "headerIconButtonScale"
-    )
+    val view = androidx.compose.ui.platform.LocalView.current
 
     FilledIconButton(
-        onClick = onClick,
+        onClick = {
+            view.tick()
+            onClick()
+        },
         modifier = modifier
             .size(40.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
+            .bouncePress(interactionSource),
         enabled = enabled,
         shape = CircleShape,
         colors = colors,

@@ -966,6 +966,9 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     /** Date of the topmost visible photo, shown under the title like on iPhone. */
     val visibleDate = MutableStateFlow("")
 
+    /** Bottom panels slide away while scrolling back through the library. */
+    val chromeHidden = MutableStateFlow(false)
+
     private val _sortOrder = MutableStateFlow(SortOrder.OldToNew)
     val sortOrder: StateFlow<SortOrder> = _sortOrder.asStateFlow()
 
